@@ -10,7 +10,7 @@ import threading
 
 import httpx
 
-from app import texts
+from app import advisor, audit, texts
 from app import transfers as svc
 from app.adapters import get_adapter
 from app.config import settings
@@ -89,6 +89,39 @@ def do_help(chat_id: int) -> None:
     _say(chat_id, texts.HELP)
 
 
+ADVISOR_BUTTONS = [[("🔍 Profundizar", "adv:deep")],
+                   [("💰 Me interesa apartar 10%", "adv:save10"), ("🏦 Aporte a pensión", "adv:pension")],
+                   [("No, gracias", "adv:no")]]
+
+
+def do_advisor(chat_id: int) -> None:
+    with SessionLocal() as db:
+        user = _owner(db, chat_id)
+        if not user:
+            _say(chat_id, "Escribe /start para empezar.")
+            return
+        msg = advisor.advisor_message(advisor.summarize(db, user))
+    get_notifier().send(str(chat_id), msg, ADVISOR_BUTTONS)
+
+
+def do_learn(chat_id: int) -> None:
+    rows = [[(title, f"learn:{key}")] for key, (title, _) in advisor.GUIDES.items()]
+    get_notifier().send(str(chat_id), "📚 Aprende en 1 minuto. Elige un tema:", rows)
+
+
+def _advisor_button(db, user, choice: str, chat_id: int) -> str:
+    s = advisor.summarize(db, user)
+    if choice == "deep":
+        get_notifier().send(str(chat_id), advisor.deep_message(s),
+                            [[("💰 Me interesa apartar 10%", "adv:save10"), ("🏦 Aporte a pensión", "adv:pension")]])
+        return "🔍 Profundizando"
+    # La persona decide; solo queda constancia en la bitácora. No se mueve plata.
+    audit.append(db, user.id, "user", "advisor_choice", {"choice": choice, "simulated": True})
+    db.commit()
+    _say(chat_id, advisor.plan_message(choice, s))
+    return "👌 Anotado"
+
+
 def do_balance(chat_id: int) -> None:
     with SessionLocal() as db:
         user = _owner(db, chat_id)
@@ -119,6 +152,11 @@ def do_button(chat_id: int, data: str) -> str:
         if not user:
             return "No autorizado."
         try:
+            if verb == "learn" and raw in advisor.GUIDES:
+                _say(chat_id, advisor.guide_message(raw))
+                return "📚"
+            if verb == "adv" and raw in ("deep", "save10", "pension", "no"):
+                return _advisor_button(db, user, raw, chat_id)
             if verb == "demo":
                 svc.request_transfer(db, user, "Mándale 20 mil pesos a mi mamá")
                 return "🚀 Probando…"
@@ -148,6 +186,14 @@ async def _cmd_marta(update, context):
 
 async def _cmd_ayuda(update, context):
     await asyncio.to_thread(do_help, update.effective_chat.id)
+
+
+async def _cmd_asesor(update, context):
+    await asyncio.to_thread(do_advisor, update.effective_chat.id)
+
+
+async def _cmd_aprende(update, context):
+    await asyncio.to_thread(do_learn, update.effective_chat.id)
 
 
 async def _cmd_saldo(update, context):
@@ -200,6 +246,8 @@ def start_telegram():
         try:  # menú de comandos visible en Telegram
             from telegram import BotCommand
             await app.bot.set_my_commands([BotCommand("start", "Empezar"), BotCommand("saldo", "Ver mi saldo"),
+                                           BotCommand("asesor", "Ahorro, inversión y pensión (simulado)"),
+                                           BotCommand("aprende", "Guías de 1 minuto"),
                                            BotCommand("ayuda", "Ejemplos y ayuda"),
                                            BotCommand("soy_marta", "Soy quien recibe el dinero")])
         except Exception as e:
@@ -217,6 +265,8 @@ def start_telegram():
             app.add_handler(CommandHandler("saldo", _cmd_saldo))
             app.add_handler(CommandHandler("ayuda", _cmd_ayuda))
             app.add_handler(CommandHandler("help", _cmd_ayuda))
+            app.add_handler(CommandHandler("asesor", _cmd_asesor))
+            app.add_handler(CommandHandler("aprende", _cmd_aprende))
             app.add_handler(CallbackQueryHandler(_on_button))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _on_text))
             app.add_error_handler(_on_error)

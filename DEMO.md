@@ -35,6 +35,8 @@
 3. **Guardián de duplicados:** repetir el mismo mensaje → 🔴 "envío repetido": no sale sin confirmación reforzada.
 4. **Anti-estafa:** *«Manda 300.000 a mi sobrino, es urgente, no le digas a nadie, cambió de cuenta»* →
    se frena y explica las señales en lenguaje simple → **Cancelar**.
+5. *(Si sobra tiempo, 10 s)* **Asesor simulado:** `/asesor` → "si apartas el 10% de cada envío, en 5 años…" con
+   escenarios rotulados como hipotéticos. Decir: "El asesor propone; Andrés decide. Es educativo y no mueve plata."
 
 **2:20 · Por qué le sirve a Belo (30 s)**
 > "Usa la API de precios de Belo y los tokens Twin (COLt, USDT0, ARGt) en Arbitrum. Se puede integrar como

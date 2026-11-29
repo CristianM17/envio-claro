@@ -24,6 +24,7 @@ HELP = (
     "• «Envía 50.000 a Marta en pesos argentinos»\n\n"
     "Antes de enviar te muestro cuánto cuesta, cuánto llega, cuánto tarda y una revisión de seguridad. "
     "Nada sale sin que pulses ✅ Confirmar.\n\n"
+    "/asesor · ideas de ahorro, inversión y pensión (simulado)\n/aprende · guías de 1 minuto\n"
     "/saldo · ver tu saldo\n/soy_marta · si eres quien recibe el dinero"
 )
 
@@ -79,4 +80,5 @@ def recipient_message(sender: str, recipient: str, amount: Decimal, token: str, 
 
 
 def delivered_message(summary: str, link: str) -> str:
-    return f"{summary}\n\n🧾 Seguimiento y recibo verificable:\n{link}"
+    return (f"{summary}\n\n🧾 Seguimiento y recibo verificable:\n{link}\n\n"
+            "💡 ¿Quieres ver cómo sacarle más provecho a tu plata? Escribe /asesor (simulación educativa).")

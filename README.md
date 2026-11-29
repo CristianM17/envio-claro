@@ -14,6 +14,7 @@ Mandar plata de Colombia a Argentina sabiendo **cuánto cuesta, cuánto llega y 
 | **Bot de Telegram**: pedir en una frase, comparar costos, revisión de seguridad, confirmar con botones | Andrés |
 | **Página de seguimiento y recibo** (`/t/{token}`): línea de tiempo, costo desglosado, bitácora encadenada, guardar como PDF | Andrés y evaluadores |
 | **Aviso a la receptora** por Telegram cuando llega el dinero | Marta |
+| **Asesor simulado** (`/asesor`, `/aprende`): ideas de ahorro, inversión y pensión con proyecciones de su propia cuenta. Las tasas son hipotéticas y rotuladas, la fórmula es fija (`app/advisor.py`, sin IA) y la persona decide: elegir un plan solo queda en la bitácora y no mueve plata | Andrés |
 
 ## Arquitectura
 
