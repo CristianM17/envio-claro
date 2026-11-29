@@ -8,3 +8,4 @@ __pycache__
 _archivo_agentico
 reviews
 tests
+deploy/aws.env
