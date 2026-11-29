@@ -28,7 +28,7 @@ Las fuentes de datos son las siguientes:
   - La carpeta vieja `agente-belo` ya se borró (28 nov).
   - Repo en GitHub: `CristianM17/envio-claro` (rama main).
 - **Stack:** FastAPI, SQLAlchemy con SQLite, Jinja2, python-telegram-bot (polling), web3 y una capa de LLM intercambiable (`app/llm.py`: openai, anthropic, bedrock o none).
-- **Tests:** pasan los 52 con `pytest`. Los 4 del fork se omiten si Anvil está apagado.
+- **Tests:** pasan los 57 con `pytest`. Los 4 del fork se omiten si Anvil está apagado.
 - **Paso on-chain verificado en el fork:** se enviaron 200.000 COLt, se cotizaron 57,448012 USDT0 y llegaron exactamente esos.
   - El fork "caduca" porque el RPC público no es de archivo. Para reiniciarlo:
     ```
@@ -103,3 +103,9 @@ Las fuentes de datos son las siguientes:
 - **Bot de Telegram en el servidor:** PAUSADO. El token está guardado como `TELEGRAM_BOT_TOKEN_OFF` en el `.env` del servidor. Solo un servidor puede leer el bot a la vez: al activarlo, se apaga el local.
 - **Actualizar:** `cd ~/envio-claro && git pull && sudo docker compose --profile fork up -d --build`.
 - **Al terminar el hackathon:** borrar la instancia y liberar la IP estática para no seguir pagando.
+
+## Agregado el 28 nov (noche)
+- Asesor simulado: `/asesor` y `/aprende` (`app/advisor.py`). Es determinista y usa tasas hipotéticas rotuladas. La persona decide y elegir un plan solo queda en la bitácora.
+- El bot avisa si un botón falla por red. El token ya no sale en logs ni en `/health`.
+- La prueba local falló por cortes de DNS en la PC del usuario: la prueba final se hace en el servidor público.
+- Pendiente del usuario: `/revoke` del token (quedó expuesto en el chat) y luego activar el bot en el servidor.
