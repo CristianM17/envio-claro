@@ -130,6 +130,9 @@ def do_button(chat_id: int, data: str) -> str:
                 return "❌ Cancelado"
         except svc.TransferError as e:
             return f"⚠️ {e.message}"
+        except Exception as e:  # red caída, etc.: avisar en vez de quedarse callado
+            log.exception("Fallo al procesar el botón %s: %s", verb, _redact(e))
+            return "⚠️ No pude completar la acción por un problema técnico. No se movió plata: inténtalo de nuevo."
     return "Acción desconocida."
 
 
@@ -165,6 +168,19 @@ async def _on_button(update, context):
         pass
     if mark.startswith(("⚠️", "No autorizado")):
         _say(q.message.chat_id, mark)
+
+
+async def _on_error(update, context):
+    """Errores de red con Telegram: una línea en el log (sin token) y, si hubo un chat, un aviso."""
+    err = context.error
+    from telegram.error import NetworkError
+    if isinstance(err, NetworkError):
+        log.warning("Sin conexión con Telegram (se reintenta solo): %s", _redact(err))
+        return
+    log.error("Error del bot: %s", _redact(err), exc_info=err)
+    chat = getattr(update, "effective_chat", None)
+    if chat:
+        _say(chat.id, "⚠️ Tuve un problema técnico con tu último mensaje. No se movió plata: inténtalo de nuevo.")
 
 
 def start_telegram():
@@ -203,6 +219,7 @@ def start_telegram():
             app.add_handler(CommandHandler("help", _cmd_ayuda))
             app.add_handler(CallbackQueryHandler(_on_button))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _on_text))
+            app.add_error_handler(_on_error)
             holder["app"], holder["loop"] = app, loop
             app.run_polling(stop_signals=None, close_loop=False)  # no es el hilo principal
         except Exception as e:  # token inválido, sin internet...: que se vea claro, no que muera en silencio

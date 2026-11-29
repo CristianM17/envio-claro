@@ -55,3 +55,11 @@ def test_help_and_marta_welcome(db):
     assert "Confirmar" in get_notifier().outbox[-1]["text"]
     tg.do_marta(MARTA)
     assert get_notifier().outbox[-1]["chat_id"] == str(MARTA) and "Marta" in get_notifier().outbox[-1]["text"]
+
+
+def test_button_technical_failure_is_reported(db, monkeypatch):
+    tg.do_start(CHAT)
+    def boom(*a, **k):
+        raise ConnectionError("sin red")
+    monkeypatch.setattr(tg.svc, "confirm", boom)
+    assert "No se movió plata" in tg.do_button(CHAT, "confirm:1")
