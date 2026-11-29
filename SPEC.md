@@ -242,7 +242,7 @@ Por verificar: si el crédito de Google cubre Claude en Vertex AI (si no, clave 
 | Lun 30 | Pulido, guion de demo, pitch, **video de respaldo grabado**, publicaciones de Construye en Público |
 | Mar 1 | Congelar código al mediodía, ensayo, README con arquitectura y cómo correrlo, entrega |
 
-**Definición de terminado:** la demo corre en `sim` y en `onchain` con al menos una transacción real en Arbitrum y su hash en el recibo; README con arquitectura, cómo correrlo y video de respaldo.
+**Definición de terminado:** la demo corre en `sim` y en `onchain` contra un **fork local de Arbitrum** (decidido el 28 nov: Belo no entrega COLt ni ETH, así que no hay transacción en la red pública; se declara en el pitch y en el recibo); README con arquitectura, cómo correrlo y video de respaldo.
 
 ## 14. Guion del pitch (3 minutos)
 1. **El problema** (30 s): Andrés y Marta; las quejas reales de Belo (envíos que no llegan, plata retenida sin aviso).

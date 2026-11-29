@@ -92,4 +92,4 @@ Las fuentes de datos son las siguientes:
   - ✅ (28 nov) Onboarding pulido (/ayuda, menú de comandos, bienvenida de Marta) y recibo con "Guardar como PDF".
   - ✅ (28 nov) Guion de demo y pitch en `DEMO.md`. README actualizado.
   - Revisar que no quede ninguna cifra sin fuente (hoy: solo `competitors.yaml`, rotulado como ilustrativo).
-  - Decisión abierta: transacción real en Arbitrum (pedir COLt y ETH a Belo o a los mentores) o entregar con el fork declarado.
+  - ✅ Decidido (28 nov): no habrá transacción en la red pública (Belo no da tokens). Se entrega con `sim` + fork local declarado.
