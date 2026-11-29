@@ -32,6 +32,10 @@
   .ours { font-weight:650; } .est { color:var(--mute); font-size:.78rem; display:block; font-weight:400; }
   .ok { color:var(--ok); font-weight:650; } .bad { color:var(--bad); font-weight:650; }
   small, .foot { color:var(--mute); font-size:.8rem; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btn { border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:10px; padding:7px 12px;
+         font:inherit; font-size:.88rem; cursor:pointer; }
+  @media print { body { background:#fff; color:#000; } .card { border-color:#ccc; break-inside:avoid; } .actions { display:none; } }
   @media (max-width:520px) { th:nth-child(4), td:nth-child(4) { display:none; } }
 </style>
 </head>
@@ -61,6 +65,10 @@
       <div><div class="k">Tiempo</div><div class="v" style="font-size:.95rem">{{ comparison.options[0].eta }}</div></div>{% endif %}
     </div>
     {% if transfer.summary %}<p>{{ transfer.summary }}</p>{% endif %}
+    <div class="actions">
+      <button class="btn" onclick="window.print()">🧾 Guardar como PDF</button>
+      <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>this.textContent='✔ Enlace copiado')">🔗 Copiar enlace</button>
+    </div>
   </div>
 
   <div class="card">
@@ -85,7 +93,7 @@
     <p><strong>{{ {'low':'🟢 Normal','medium':'🟠 Con advertencias','high':'🔴 Riesgo alto'}[transfer.risk_level] }}</strong></p>
     <ul>{% for r in transfer.risk_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
     {% if transfer.risk_level != 'low' and transfer.risk_ack %}
-      <p class="foot">Andrés reconoció estas advertencias antes de enviar.</p>{% endif %}
+      <p class="foot">{{ sender.name }} reconoció estas advertencias antes de enviar.</p>{% endif %}
   </div>
 
   <div class="card">

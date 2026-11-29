@@ -76,7 +76,11 @@ def do_marta(chat_id: int) -> None:
         marta = db.query(Recipient).filter_by(alias="Marta").first()
         marta.telegram_chat_id = str(chat_id)
         db.commit()
-    _say(chat_id, "Listo: soy Marta. Cuando Andrés te envíe plata, aquí te aviso. 💌")
+    _say(chat_id, texts.MARTA_WELCOME)
+
+
+def do_help(chat_id: int) -> None:
+    _say(chat_id, texts.HELP)
 
 
 def do_balance(chat_id: int) -> None:
@@ -133,6 +137,10 @@ async def _cmd_marta(update, context):
     await asyncio.to_thread(do_marta, update.effective_chat.id)
 
 
+async def _cmd_ayuda(update, context):
+    await asyncio.to_thread(do_help, update.effective_chat.id)
+
+
 async def _cmd_saldo(update, context):
     await asyncio.to_thread(do_balance, update.effective_chat.id)
 
@@ -167,6 +175,13 @@ def start_telegram():
 
     async def on_ready(app):
         me = await app.bot.get_me()
+        try:  # menú de comandos visible en Telegram
+            from telegram import BotCommand
+            await app.bot.set_my_commands([BotCommand("start", "Empezar"), BotCommand("saldo", "Ver mi saldo"),
+                                           BotCommand("ayuda", "Ejemplos y ayuda"),
+                                           BotCommand("soy_marta", "Soy quien recibe el dinero")])
+        except Exception as e:
+            log.warning("No pude registrar el menú de comandos: %s", e)
         STATE.update(running=True, username=me.username, error=None)
         log.warning("✅ Bot de Telegram listo: https://t.me/%s", me.username)
 
@@ -178,6 +193,8 @@ def start_telegram():
             app.add_handler(CommandHandler("start", _cmd_start))
             app.add_handler(CommandHandler("soy_marta", _cmd_marta))
             app.add_handler(CommandHandler("saldo", _cmd_saldo))
+            app.add_handler(CommandHandler("ayuda", _cmd_ayuda))
+            app.add_handler(CommandHandler("help", _cmd_ayuda))
             app.add_handler(CallbackQueryHandler(_on_button))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _on_text))
             holder["app"], holder["loop"] = app, loop

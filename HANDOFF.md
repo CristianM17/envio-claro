@@ -26,9 +26,9 @@ Las fuentes de datos son las siguientes:
 ## Estado actual
 - **Carpeta del proyecto:** `C:\Users\CAMILO.MARIN\Downloads\30x\envio-claro`. Es una copia renombrada y tiene su propio `.venv`.
   - La carpeta vieja `agente-belo` ya se borró (28 nov).
-  - Todavía no es un repositorio de git.
+  - Repo en GitHub: `CristianM17/envio-claro` (rama main).
 - **Stack:** FastAPI, SQLAlchemy con SQLite, Jinja2, python-telegram-bot (polling), web3 y una capa de LLM intercambiable (`app/llm.py`: openai, anthropic, bedrock o none).
-- **Tests:** pasan los 51 con `pytest`. Los 4 del fork se omiten si Anvil está apagado.
+- **Tests:** pasan los 52 con `pytest`. Los 4 del fork se omiten si Anvil está apagado.
 - **Paso on-chain verificado en el fork:** se enviaron 200.000 COLt, se cotizaron 57,448012 USDT0 y llegaron exactamente esos.
   - El fork "caduca" porque el RPC público no es de archivo. Para reiniciarlo:
     ```
@@ -57,7 +57,7 @@ Las fuentes de datos son las siguientes:
      - Repetir el mismo mensaje. Debe salir la alerta de envío duplicado.
      - "Manda 300.000 a mi sobrino, es urgente, no le digas a nadie, cambió de cuenta". Debe frenarse, y se cancela.
    - Si la persona que quedó vinculada es la equivocada: apagar el servidor, borrar `envio_claro.db` y arrancar de nuevo.
-2. **Subir a GitHub** desde `envio-claro`:
+2. ✅ **Subir a GitHub** (hecho el 28 nov):
    ```
    git init
    git add .
@@ -89,7 +89,7 @@ Las fuentes de datos son las siguientes:
 - **Después del despliegue:** poner `gpt-5.4-mini` en el `.env` del servidor.
 - **Competidores:** cargar los datos que pase el usuario en `data/competitors.yaml`, con fuente, fecha y `verified: true`, y calcular el margen escondido.
 - **Antes de la entrega:**
-  - Pulir el onboarding y el recibo.
-  - Escribir el guion de la demo y el pitch.
-  - Dejar el README final.
-  - Revisar que no quede ninguna cifra sin fuente.
+  - ✅ (28 nov) Onboarding pulido (/ayuda, menú de comandos, bienvenida de Marta) y recibo con "Guardar como PDF".
+  - ✅ (28 nov) Guion de demo y pitch en `DEMO.md`. README actualizado.
+  - Revisar que no quede ninguna cifra sin fuente (hoy: solo `competitors.yaml`, rotulado como ilustrativo).
+  - Decisión abierta: transacción real en Arbitrum (pedir COLt y ETH a Belo o a los mentores) o entregar con el fork declarado.

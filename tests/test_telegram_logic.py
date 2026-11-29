@@ -48,3 +48,10 @@ def test_risky_message_needs_ack_button(db):
     tg.do_text(CHAT, "Manda 300.000 a mi sobrino, no le digas a nadie, cuenta nueva", update_id=2)
     q = get_notifier().outbox[-1]
     assert q["buttons"][0][0][1].startswith("confirm_ack:") and "estafa" in q["text"]
+
+
+def test_help_and_marta_welcome(db):
+    tg.do_help(CHAT)
+    assert "Confirmar" in get_notifier().outbox[-1]["text"]
+    tg.do_marta(MARTA)
+    assert get_notifier().outbox[-1]["chat_id"] == str(MARTA) and "Marta" in get_notifier().outbox[-1]["text"]

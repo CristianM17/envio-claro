@@ -12,8 +12,25 @@ ONBOARDING = [
     "Tus pesos colombianos digitales (COLt) se convierten a dólares digitales, viajan, y quien los recibe puede "
     "dejarlos en dólares o cambiarlos a pesos argentinos.",
     "🛡️ Tú mandas siempre: yo te muestro el costo y te cuido de estafas, pero nada se envía sin tu confirmación.\n\n"
-    "Escríbeme lo que quieres hacer, por ejemplo:\n«Mándale 200 mil pesos a mi mamá»",
+    "Escríbeme lo que quieres hacer, por ejemplo:\n«Mándale 200 mil pesos a mi mamá»\n\n"
+    "Comandos: /saldo para ver tu saldo · /ayuda para ver ejemplos.\n"
+    "Empieza con un envío mínimo para ver cómo funciona 👇",
 ]
+
+HELP = (
+    "ℹ️ Cómo usar Envío claro\n\n"
+    "Escríbeme en tus palabras a quién y cuánto quieres mandar:\n"
+    "• «Mándale 200 mil pesos a mi mamá»\n"
+    "• «Envía 50.000 a Marta en pesos argentinos»\n\n"
+    "Antes de enviar te muestro cuánto cuesta, cuánto llega, cuánto tarda y una revisión de seguridad. "
+    "Nada sale sin que pulses ✅ Confirmar.\n\n"
+    "/saldo · ver tu saldo\n/soy_marta · si eres quien recibe el dinero"
+)
+
+MARTA_WELCOME = (
+    "Hola Marta 💌 Quedaste registrada como quien recibe.\n"
+    "Cuando Andrés te envíe plata, aquí te aviso cuánto llegó y te dejo el recibo. No tienes que hacer nada más."
+)
 
 
 def es_num(x: Decimal, decimals: int = 2) -> str:
