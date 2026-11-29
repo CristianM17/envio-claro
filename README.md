@@ -4,6 +4,7 @@ Mandar plata de Colombia a Argentina sabiendo **cuánto cuesta, cuánto llega y 
 
 **Principio:** la IA interpreta y explica, una regla fija decide el riesgo y **la persona confirma cada envío**. Nada se mueve solo y cada paso queda en una bitácora con hashes encadenados (recibo verificable).
 
+- 🌍 Demo en vivo: https://44.193.60.186.sslip.io (estado en `/health`) · bot de Telegram: [@envioclaro_belo_bot](https://t.me/envioclaro_belo_bot)
 - 🎬 Guion de demo y pitch: [`DEMO.md`](DEMO.md)
 - 📐 Especificación: [`SPEC.md`](SPEC.md)
 - ☁️ Despliegue: [`deploy/AWS.md`](deploy/AWS.md)
@@ -43,6 +44,92 @@ notify.py → aviso a Marta · explainer.py → resumen simple · audit.py → b
 ```
 
 **Stack:** FastAPI, SQLAlchemy con SQLite, Jinja2, python-telegram-bot (polling), web3.py, Docker y Caddy (HTTPS).
+
+### Componentes
+
+```mermaid
+flowchart LR
+  subgraph Personas
+    A["👤 Andrés<br/>Telegram"]
+    M["👤 Marta<br/>Telegram"]
+    W["🌐 Navegador<br/>recibo /t/{token}"]
+  end
+
+  subgraph App["Envío claro (FastAPI)"]
+    BOT["telegram_bot.py<br/>comandos y botones"]
+    INT["interpreter.py<br/>frase → pedido"]
+    Q["quoter.py<br/>costo total y comparación"]
+    R["risk.py<br/>reglas fijas"]
+    T["transfers.py<br/>máquina de estados<br/>idempotency_key"]
+    ADV["advisor.py<br/>asesor simulado"]
+    AU["audit.py<br/>bitácora encadenada"]
+    DB[("SQLite")]
+  end
+
+  subgraph Externos["Servicios externos"]
+    LLM["OpenAI<br/>(intercambiable)"]
+    BELO["API pública de Belo<br/>/public/price"]
+    CURVE["Pool Curve COLt/USDT0<br/>Arbitrum (lectura)"]
+  end
+
+  subgraph Ejecución
+    SIM["SimAdapter"]
+    ANV["Anvil: fork de Arbitrum<br/>Twin + Curve reales"]
+  end
+
+  A <--> BOT
+  BOT --> INT --> LLM
+  INT --> Q --> BELO
+  Q --> CURVE
+  Q --> R --> T
+  A -- "✅ Confirmar" --> T
+  T --> SIM
+  T --> ANV
+  T --> AU --> DB
+  T -- "aviso" --> M
+  W --> App
+  BOT --> ADV
+```
+
+La IA solo está en `interpreter.py` y en `explainer.py`. El riesgo, el monto, la moneda y la ejecución los deciden código determinista y la confirmación de la persona.
+
+### Despliegue en AWS (lo que está corriendo)
+
+```mermaid
+flowchart TB
+  U["Andrés, Marta y el jurado"] -- "HTTPS 443" --> IP
+  TG["Servidores de Telegram"] <-- "polling saliente" --> APP
+
+  subgraph AWS["AWS · us-east-1"]
+    IP["IP estática de Lightsail<br/>44.193.60.186<br/>dominio 44.193.60.186.sslip.io"]
+    subgraph VM["Instancia Lightsail «envio-claro»<br/>Ubuntu 24.04 · 2 vCPU · 2 GB · 60 GB<br/>firewall: 22, 80, 443"]
+      subgraph DC["Docker Compose"]
+        CADDY["caddy:2<br/>HTTPS automático (Let's Encrypt)"]
+        APP["app<br/>FastAPI + bot de Telegram"]
+        ANVIL["anvil (perfil fork)<br/>fork local de Arbitrum"]
+        VOL[("volumen app_data<br/>SQLite")]
+      end
+    end
+  end
+
+  IP --> CADDY -- "reverse proxy :8000" --> APP
+  APP --> VOL
+  APP -- "RPC :8545 (red interna)" --> ANVIL
+  APP --> EXT["OpenAI · API de Belo · RPC de Arbitrum"]
+  ANVIL -- "copia el estado" --> ARB["Arbitrum One (RPC público)"]
+```
+
+| Pieza | Qué se hizo |
+|---|---|
+| **Cuenta e IAM** | Usuario `envio-claro-deploy` que solo tiene permiso `lightsail:*`. Sus credenciales viven en `deploy/aws.env` (ignorado por git) y se usan con `bash deploy/aws.sh ...`, que no toca `~/.aws` |
+| **Cómputo** | Lightsail `small_3_0` (2 GB, para que entre el fork de Anvil), Ubuntu 24.04, `us-east-1a`. Se cobra por hora, 12 USD/mes |
+| **Red** | IP estática conectada a la instancia y firewall abierto solo en 22 (SSH con llave), 80 y 443 |
+| **Dominio y HTTPS** | `sslip.io` resuelve la IP sin comprar un dominio. Caddy saca y renueva el certificado solo |
+| **Aplicación** | `docker compose --profile fork up -d --build`: app, Caddy y Anvil. Los datos persisten en un volumen |
+| **Secretos** | El `.env` del servidor se copió aparte por `scp` (permisos 600). No está en git ni en la imagen |
+| **Por qué no Lambda** | El bot hace polling continuo, SQLite necesita disco y Anvil es un proceso largo: una sola máquina es lo más simple y barato |
+
+Guía paso a paso y día a día: [`deploy/AWS.md`](deploy/AWS.md).
 
 ## Qué es real y qué es simulado
 | Real | Simulado o estimado |

@@ -100,7 +100,7 @@ Las fuentes de datos son las siguientes:
 - **AWS CLI del proyecto:** `bash deploy/aws.sh ...` usa solo `deploy/aws.env` (ignorado). No toca `~/.aws`, que es del trabajo.
 - **SSH:** `ssh -i ~/.ssh/envio-claro-lightsail.pem ubuntu@44.193.60.186`, código en `~/envio-claro`.
 - **Contenedores:** `sudo docker compose --profile fork up -d --build` levanta app, Caddy y Anvil. `ADAPTER=sim` y `gpt-5.4-mini`.
-- **Bot de Telegram en el servidor:** PAUSADO. El token está guardado como `TELEGRAM_BOT_TOKEN_OFF` en el `.env` del servidor. Solo un servidor puede leer el bot a la vez: al activarlo, se apaga el local.
+- **Bot de Telegram en el servidor:** ACTIVO desde el 29 nov con el token nuevo (el viejo se revocó). El servidor local debe quedar apagado: solo un proceso puede leer el bot.
 - **Actualizar:** `cd ~/envio-claro && git pull && sudo docker compose --profile fork up -d --build`.
 - **Al terminar el hackathon:** borrar la instancia y liberar la IP estática para no seguir pagando.
 
