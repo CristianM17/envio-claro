@@ -24,6 +24,12 @@ STATE: dict = {"enabled": False, "running": False, "username": None, "error": No
 API = "https://api.telegram.org/bot{token}/{method}"
 
 
+def _redact(text: str) -> str:
+    """Quita el token del bot de cualquier texto que vaya a un log o a /health."""
+    tok = settings.telegram_bot_token
+    return str(text).replace(tok, "<TOKEN>") if tok else str(text)
+
+
 class TelegramNotifier(Notifier):
     def __init__(self, token: str):
         super().__init__()
@@ -42,7 +48,7 @@ class TelegramNotifier(Notifier):
         try:
             httpx.post(API.format(token=self.token, method="sendMessage"), json=body, timeout=10).raise_for_status()
         except Exception as e:  # un fallo de Telegram no debe romper el envío de dinero
-            log.error("No pude enviar a Telegram: %s", e)
+            log.error("No pude enviar a Telegram: %s", _redact(e))
 
 
 def _owner(db, chat_id) -> User | None:
@@ -181,7 +187,7 @@ def start_telegram():
                                            BotCommand("ayuda", "Ejemplos y ayuda"),
                                            BotCommand("soy_marta", "Soy quien recibe el dinero")])
         except Exception as e:
-            log.warning("No pude registrar el menú de comandos: %s", e)
+            log.warning("No pude registrar el menú de comandos: %s", _redact(e))
         STATE.update(running=True, username=me.username, error=None)
         log.warning("✅ Bot de Telegram listo: https://t.me/%s", me.username)
 
@@ -200,8 +206,8 @@ def start_telegram():
             holder["app"], holder["loop"] = app, loop
             app.run_polling(stop_signals=None, close_loop=False)  # no es el hilo principal
         except Exception as e:  # token inválido, sin internet...: que se vea claro, no que muera en silencio
-            STATE.update(running=False, error=f"{type(e).__name__}: {e}")
-            log.error("❌ El bot de Telegram NO arrancó: %s. Revisa TELEGRAM_BOT_TOKEN en .env", e)
+            STATE.update(running=False, error=_redact(f"{type(e).__name__}: {e}"))
+            log.error("❌ El bot de Telegram NO arrancó: %s. Revisa TELEGRAM_BOT_TOKEN en .env", _redact(e))
 
     threading.Thread(target=run, daemon=True, name="telegram").start()
 

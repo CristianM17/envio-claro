@@ -36,6 +36,9 @@ async def lifespan(app: FastAPI):
 
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+# httpx registra cada URL en INFO, y la de Telegram lleva el token del bot: nunca debe salir en el log
+for _noisy in ("httpx", "httpcore", "telegram.ext"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 app = FastAPI(title="Envío claro · Plata sin fronteras", version="0.2.0", lifespan=lifespan)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.filters["es_num"] = lambda v, d=2: texts.es_num(Decimal(v), d)
