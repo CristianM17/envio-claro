@@ -93,3 +93,13 @@ Las fuentes de datos son las siguientes:
   - ✅ (28 nov) Guion de demo y pitch en `DEMO.md`. README actualizado.
   - Revisar que no quede ninguna cifra sin fuente (hoy: solo `competitors.yaml`, rotulado como ilustrativo).
   - ✅ Decidido (28 nov): no habrá transacción en la red pública (Belo no da tokens). Se entrega con `sim` + fork local declarado.
+
+## Despliegue (hecho el 28 nov)
+- **URL pública:** https://44.193.60.186.sslip.io (`/health`, `/docs`, recibos en `/t/{token}`).
+- **Lightsail** `envio-claro` (us-east-1a, Ubuntu 24.04, small_3_0 de 12 USD/mes, se cobra por hora), IP estática `envio-claro-ip`, puertos 22/80/443.
+- **AWS CLI del proyecto:** `bash deploy/aws.sh ...` usa solo `deploy/aws.env` (ignorado). No toca `~/.aws`, que es del trabajo.
+- **SSH:** `ssh -i ~/.ssh/envio-claro-lightsail.pem ubuntu@44.193.60.186`, código en `~/envio-claro`.
+- **Contenedores:** `sudo docker compose --profile fork up -d --build` levanta app, Caddy y Anvil. `ADAPTER=sim` y `gpt-5.4-mini`.
+- **Bot de Telegram en el servidor:** PAUSADO. El token está guardado como `TELEGRAM_BOT_TOKEN_OFF` en el `.env` del servidor. Solo un servidor puede leer el bot a la vez: al activarlo, se apaga el local.
+- **Actualizar:** `cd ~/envio-claro && git pull && sudo docker compose --profile fork up -d --build`.
+- **Al terminar el hackathon:** borrar la instancia y liberar la IP estática para no seguir pagando.
