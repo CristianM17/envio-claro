@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if transfer.status == 'executing' %}<meta http-equiv="refresh" content="3">{% endif %}
+<title>Recibo del envío a {{ recipient.alias }} · Envío claro</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#14171f; --mute:#5b6473; --line:#e4e7ec; --ok:#0a7d4f; --warn:#a15c00;
+          --bad:#b42318; --brand:#2447d8; --chip:#eef1f6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1218; --card:#171b24; --ink:#eceff5; --mute:#9aa4b5; --line:#262c38; --ok:#4cc38a; --warn:#f0b04a;
+            --bad:#ff7b72; --brand:#8aa2ff; --chip:#212733; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0; }
+  h1 { font-size:1.35rem; margin:.2rem 0 .6rem; } h2 { font-size:1.05rem; margin:0 0 .7rem; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; background:var(--chip); font-size:.82rem; font-weight:600; }
+  .delivered { color:var(--ok); } .failed,.blocked,.cancelled { color:var(--bad); }
+  .executing,.awaiting_confirmation { color:var(--warn); }
+  .sim { background:var(--chip); border-left:4px solid var(--warn); padding:10px 12px; border-radius:8px; font-size:.92rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .k { color:var(--mute); font-size:.8rem; } .v { font-size:1.15rem; font-weight:650; }
+  ol.tl { list-style:none; margin:0; padding:0; } ol.tl li { display:flex; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
+  ol.tl li:first-child { border-top:0; } .dot { width:22px; text-align:center; font-weight:700; }
+  .done .dot { color:var(--ok); } .failed .dot { color:var(--bad); } .skipped .dot,.pending .dot { color:var(--mute); }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.78rem; color:var(--mute); word-break:break-all; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; } th,td { text-align:left; padding:7px 6px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; border-top:0; }
+  .ours { font-weight:650; } .est { color:var(--mute); font-size:.78rem; display:block; font-weight:400; }
+  .ok { color:var(--ok); font-weight:650; } .bad { color:var(--bad); font-weight:650; }
+  small, .foot { color:var(--mute); font-size:.8rem; }
+  @media (max-width:520px) { th:nth-child(4), td:nth-child(4) { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <span class="pill {{ transfer.status }}">
+      {{ {'delivered':'✅ Entregado','executing':'⏳ En camino','failed':'❌ No se completó','blocked':'🛑 Detenido por límites',
+          'cancelled':'Cancelado','awaiting_confirmation':'🕒 Esperando tu confirmación','draft':'Borrador'}[transfer.status] }}
+    </span>
+    <h1>Envío de {{ sender.name }} a {{ recipient.alias }}</h1>
+    {% if mode == 'sim' %}
+    <p class="sim"><strong>Modo SIMULADO.</strong> Los precios son los reales de la API pública de Belo
+      ({{ 'en vivo' if comparison.price_source == 'live' else 'foto guardada' }}, {{ comparison.price_as_of[:19] }}), pero los saldos y las transacciones
+      son simulados y los hashes no existen en ninguna blockchain.</p>
+    {% elif mode == 'onchain' %}
+    <p class="sim"><strong>Ejecutado en: {{ mode_label }}.</strong> Los swaps y transferencias se firmaron y enviaron contra los
+      contratos reales de Twin y Curve en Arbitrum.
+      {% if 'fork' in mode_label %}Es una copia local de la red: las transacciones son reales para el código, pero no existen en la red pública ni en un explorador.{% endif %}</p>
+    {% endif %}
+    <div class="grid">
+      <div><div class="k">Envías</div><div class="v">{{ transfer.source_amount | money('COLt') }}</div></div>
+      <div><div class="k">{{ recipient.alias }} {{ 'recibió' if transfer.dest_amount else 'recibiría' }}</div>
+        <div class="v">{{ (transfer.dest_amount or transfer.dest_amount_est) | money(transfer.dest_token) if (transfer.dest_amount or transfer.dest_amount_est) else '—' }}</div></div>
+      {% if comparison.options %}<div><div class="k">Costo total</div><div class="v">{{ comparison.options[0].cost_usd | es_num }} USD</div>
+        <small>{{ comparison.options[0].cost_pct | es_num }}% del valor justo</small></div>
+      <div><div class="k">Tiempo</div><div class="v" style="font-size:.95rem">{{ comparison.options[0].eta }}</div></div>{% endif %}
+    </div>
+    {% if transfer.summary %}<p>{{ transfer.summary }}</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Seguimiento paso a paso</h2>
+    {% if steps %}
+    <ol class="tl">
+      {% for s in steps %}
+      <li class="{{ s.status }}">
+        <span class="dot">{{ {'done':'✓','failed':'✗','skipped':'–','pending':'○'}[s.status] }}</span>
+        <div><div>{{ s.title }}</div>
+          {% if s.detail %}<small>{{ s.detail }}</small><br>{% endif %}
+          {% if s.tx_hash %}<span class="mono">{% if explorer and not s.simulated %}<a href="{{ explorer }}{{ s.tx_hash }}" style="color:inherit">{{ s.tx_hash }}</a>{% else %}{{ s.tx_hash }}{% endif %}{{ ' (simulado)' if s.simulated }}</span>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="foot">Aún no se ha confirmado el envío: no se ha movido nada.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Revisión de seguridad</h2>
+    <p><strong>{{ {'low':'🟢 Normal','medium':'🟠 Con advertencias','high':'🔴 Riesgo alto'}[transfer.risk_level] }}</strong></p>
+    <ul>{% for r in transfer.risk_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% if transfer.risk_level != 'low' and transfer.risk_ack %}
+      <p class="foot">Andrés reconoció estas advertencias antes de enviar.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Cuánto cuesta cada camino</h2>
+    {% if not comparison.options %}<p class="foot">No hubo cotización para este envío.</p>{% else %}
+    <table>
+      <tr><th>Camino</th><th>Recibe (USD)</th><th>Costo (USD)</th><th>Tiempo</th></tr>
+      {% for o in comparison.options %}
+      <tr class="{{ 'ours' if o.live }}">
+        <td>{{ o.name }}<span class="est">{{ o.source if o.live else ('Estimación' if o.verified else 'Estimación ilustrativa, SIN fuente verificada') }}</span></td>
+        <td>{{ o.received_usd | es_num }}</td><td>{{ o.cost_usd | es_num }} ({{ o.cost_pct | es_num }}%)</td><td>{{ o.eta }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% if comparison.options %}<p class="foot">Valor justo de referencia: {{ comparison.fair_usd | es_num }} USD (precio medio de Belo). Se asume que 1 COLt ≈ 1 peso colombiano.
+      Nuestro costo incluye la comisión del pool, el impacto de precio y el gas estimado.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Recibo verificable</h2>
+    <p>Cada evento enlaza con el anterior mediante un hash: si alguien altera la historia, la cadena se rompe.
+      {% if chain_ok %}<span class="ok">✔ Cadena íntegra</span>{% else %}<span class="bad">✘ Cadena alterada desde el evento {{ first_broken_id }}</span>{% endif %}</p>
+    <table>
+      <tr><th>Hora (UTC)</th><th>Quién</th><th>Evento</th><th>Hash</th></tr>
+      {% for a in audit %}
+      <tr><td>{{ a.ts.strftime('%H:%M:%S') }}</td><td>{{ {'user':'Persona','assistant':'Asistente (IA)','risk':'Riesgo','system':'Sistema'}[a.actor] }}</td>
+          <td>{{ a.event }}</td><td class="mono">{{ a.hash[:16] }}…</td></tr>
+      {% endfor %}
+    </table>
+    <p class="foot">La IA interpreta y explica; la decisión de riesgo es una regla fija y el envío solo sale con la confirmación de la persona.</p>
+  </div>
+  <p class="foot">Prototipo del Hackathon 30X. No constituye asesoría financiera ni promete rendimientos o tiempos garantizados.</p>
+</main>
+</body>
+</html>

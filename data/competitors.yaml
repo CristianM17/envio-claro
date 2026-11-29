@@ -1,0 +1,32 @@
+# Rutas con las que se compara la nuestra (Colombia -> Argentina).
+#
+# ⚠️ ESTOS VALORES SON MARCADORES DE POSICIÓN ILUSTRATIVOS, NO DATOS VERIFICADOS.
+# `verified: false` hace que el recibo y el bot los muestren como "estimación ilustrativa, sin fuente".
+# Antes de la entrega: completar cada ruta con una fuente pública (tarifario oficial), la fecha de consulta,
+# y cambiar `verified: true`. Si no hay fuente, borrar la ruta: no se compara contra cifras inventadas.
+as_of: "PENDIENTE"
+routes:
+  - key: bank_wire
+    name: "Giro bancario tradicional"
+    fx_margin_pct: 3.0       # margen escondido en el tipo de cambio
+    fee_pct: 0.0
+    fee_fixed_usd: 25.0      # comisión fija por envío
+    eta: "2 a 5 días hábiles"
+    verified: false
+    source: "PENDIENTE"
+  - key: remittance_company
+    name: "Casa de remesas"
+    fx_margin_pct: 2.0
+    fee_pct: 1.5
+    fee_fixed_usd: 3.0
+    eta: "minutos a 1 día"
+    verified: false
+    source: "PENDIENTE"
+  - key: generic_exchange
+    name: "Exchange cripto genérico"
+    fx_margin_pct: 0.8
+    fee_pct: 0.5
+    fee_fixed_usd: 1.0       # retiro de la red
+    eta: "10 a 30 minutos"
+    verified: false
+    source: "PENDIENTE"

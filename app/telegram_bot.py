@@ -1,0 +1,196 @@
+"""Bot de Telegram: la experiencia de Andrés. Pide, compara, confirma con botones y recibe avisos.
+
+Envío: HTTP directo a la Bot API (síncrono, sin lío de event loops con FastAPI).
+Recepción: python-telegram-bot con polling en un hilo aparte.
+Sin TELEGRAM_BOT_TOKEN no arranca nada y todo se puede hacer por la API REST.
+"""
+import asyncio
+import logging
+import threading
+
+import httpx
+
+from app import texts
+from app import transfers as svc
+from app.adapters import get_adapter
+from app.config import settings
+from app.db import SessionLocal
+from app.models import Recipient, User
+from app.notify import Buttons, Notifier, get_notifier, set_notifier
+
+log = logging.getLogger("telegram")
+# Estado visible en /health: así se sabe si el bot realmente arrancó (y si no, por qué)
+STATE: dict = {"enabled": False, "running": False, "username": None, "error": None}
+API = "https://api.telegram.org/bot{token}/{method}"
+
+
+class TelegramNotifier(Notifier):
+    def __init__(self, token: str):
+        super().__init__()
+        self.token = token
+
+    def send(self, chat_id, text, buttons: Buttons | None = None):
+        super().send(chat_id, text, buttons)  # también queda en el outbox
+        del self.outbox[:-200]
+        if not chat_id:
+            log.warning("Mensaje sin chat de destino (¿falta /start o /soy_marta?)")
+            return
+        body = {"chat_id": chat_id, "text": text, "disable_web_page_preview": True}
+        if buttons:
+            body["reply_markup"] = {"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row]
+                                                        for row in buttons]}
+        try:
+            httpx.post(API.format(token=self.token, method="sendMessage"), json=body, timeout=10).raise_for_status()
+        except Exception as e:  # un fallo de Telegram no debe romper el envío de dinero
+            log.error("No pude enviar a Telegram: %s", e)
+
+
+def _owner(db, chat_id) -> User | None:
+    user = db.query(User).first()
+    return user if user and user.telegram_chat_id == str(chat_id) else None
+
+
+def _say(chat_id, text):
+    get_notifier().send(str(chat_id), text)
+
+
+# ---------------------------------------------------------------- lógica de cada interacción (síncrona)
+
+def do_start(chat_id: int) -> None:
+    with SessionLocal() as db:
+        user = db.query(User).first()
+        allowed = settings.telegram_chat_id in ("", str(chat_id))
+        if user.telegram_chat_id not in (None, str(chat_id)) or not allowed:
+            _say(chat_id, "Este asistente de demostración ya está vinculado a otra persona. "
+                          "Si eres quien recibe el dinero, escribe /soy_marta.")
+            return
+        user.telegram_chat_id = str(chat_id)
+        db.commit()
+    for msg in texts.ONBOARDING[:-1]:
+        _say(chat_id, msg)
+    get_notifier().send(str(chat_id), texts.ONBOARDING[-1], [[("🚀 Probar con un envío mínimo", "demo:first")]])
+
+
+def do_marta(chat_id: int) -> None:
+    with SessionLocal() as db:
+        marta = db.query(Recipient).filter_by(alias="Marta").first()
+        marta.telegram_chat_id = str(chat_id)
+        db.commit()
+    _say(chat_id, "Listo: soy Marta. Cuando Andrés te envíe plata, aquí te aviso. 💌")
+
+
+def do_balance(chat_id: int) -> None:
+    with SessionLocal() as db:
+        user = _owner(db, chat_id)
+        if not user:
+            return
+        bal = get_adapter().get_balances(user.wallet_address)
+    lines = [f"• {texts.money(v, k)}" for k, v in bal.items()] or ["(sin saldo)"]
+    _say(chat_id, "Tu saldo (simulado):\n" + "\n".join(lines))
+
+
+def do_text(chat_id: int, text: str, update_id: int) -> None:
+    with SessionLocal() as db:
+        user = _owner(db, chat_id)
+        if not user:
+            _say(chat_id, "Escribe /start para empezar.")
+            return
+        try:
+            svc.request_transfer(db, user, text, idempotency_key=f"tg:{update_id}")
+        except svc.TransferError as e:
+            _say(chat_id, f"🤔 {e.message}")
+
+
+def do_button(chat_id: int, data: str) -> str:
+    """Devuelve la marca para mostrar sobre el mensaje original."""
+    verb, _, raw = data.partition(":")
+    with SessionLocal() as db:
+        user = _owner(db, chat_id)
+        if not user:
+            return "No autorizado."
+        try:
+            if verb == "demo":
+                svc.request_transfer(db, user, "Mándale 20 mil pesos a mi mamá")
+                return "🚀 Probando…"
+            if verb in ("confirm", "confirm_ack"):
+                svc.confirm(db, int(raw), via="telegram", acknowledge_risk=(verb == "confirm_ack"))
+                return "✅ Confirmado"
+            if verb == "cancel":
+                svc.cancel(db, int(raw), via="telegram")
+                return "❌ Cancelado"
+        except svc.TransferError as e:
+            return f"⚠️ {e.message}"
+    return "Acción desconocida."
+
+
+# ---------------------------------------------------------------- python-telegram-bot
+
+async def _cmd_start(update, context):
+    await asyncio.to_thread(do_start, update.effective_chat.id)
+
+
+async def _cmd_marta(update, context):
+    await asyncio.to_thread(do_marta, update.effective_chat.id)
+
+
+async def _cmd_saldo(update, context):
+    await asyncio.to_thread(do_balance, update.effective_chat.id)
+
+
+async def _on_text(update, context):
+    await asyncio.to_thread(do_text, update.effective_chat.id, update.message.text, update.update_id)
+
+
+async def _on_button(update, context):
+    q = update.callback_query
+    await q.answer()
+    mark = await asyncio.to_thread(do_button, q.message.chat_id, q.data)
+    try:
+        await q.edit_message_reply_markup(reply_markup=None)  # quita los botones: no se puede pulsar dos veces
+    except Exception:
+        pass
+    if mark.startswith(("⚠️", "No autorizado")):
+        _say(q.message.chat_id, mark)
+
+
+def start_telegram():
+    """Arranca el bot en un hilo. Devuelve la función para detenerlo."""
+    if not settings.telegram_bot_token:
+        log.info("TELEGRAM_BOT_TOKEN vacío: todo por la API REST")
+        return lambda: None
+
+    from telegram.ext import Application, CallbackQueryHandler, CommandHandler, MessageHandler, filters
+
+    STATE.update(enabled=True, running=False, username=None, error=None)
+    set_notifier(TelegramNotifier(settings.telegram_bot_token))
+    holder: dict = {}
+
+    async def on_ready(app):
+        me = await app.bot.get_me()
+        STATE.update(running=True, username=me.username, error=None)
+        log.warning("✅ Bot de Telegram listo: https://t.me/%s", me.username)
+
+    def run():
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            app = Application.builder().token(settings.telegram_bot_token).post_init(on_ready).build()
+            app.add_handler(CommandHandler("start", _cmd_start))
+            app.add_handler(CommandHandler("soy_marta", _cmd_marta))
+            app.add_handler(CommandHandler("saldo", _cmd_saldo))
+            app.add_handler(CallbackQueryHandler(_on_button))
+            app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _on_text))
+            holder["app"], holder["loop"] = app, loop
+            app.run_polling(stop_signals=None, close_loop=False)  # no es el hilo principal
+        except Exception as e:  # token inválido, sin internet...: que se vea claro, no que muera en silencio
+            STATE.update(running=False, error=f"{type(e).__name__}: {e}")
+            log.error("❌ El bot de Telegram NO arrancó: %s. Revisa TELEGRAM_BOT_TOKEN en .env", e)
+
+    threading.Thread(target=run, daemon=True, name="telegram").start()
+
+    def stop():
+        app, loop = holder.get("app"), holder.get("loop")
+        if app and loop and app.running:
+            loop.call_soon_threadsafe(app.stop_running)
+
+    return stop

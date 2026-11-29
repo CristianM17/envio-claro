@@ -1,0 +1,19 @@
+# Fork local de Arbitrum para probar swaps y transferencias contra los contratos reales de Twin, sin gastar nada.
+# Uso:   docker compose -f docker-compose.anvil.yml up
+# Prueba: curl -s -X POST localhost:8545 -H "content-type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+#         (debe responder 0xa4b1 = 42161, Arbitrum One)
+services:
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:latest
+    entrypoint: ["anvil"]
+    command:
+      - "--fork-url"
+      - "${FORK_RPC_URL:-https://arb1.arbitrum.io/rpc}"   # RPC con archivo = el fork no caduca
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8545"
+      - "--chain-id"
+      - "42161"
+    ports:
+      - "8545:8545"
