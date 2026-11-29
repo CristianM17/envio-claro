@@ -28,6 +28,9 @@
 1. Andrés escribe: *«Mándale 200 mil pesos a mi mamá»*.
    - Mostrar: cuánto recibe Marta, el costo total en USD y %, el tiempo y la comparación con otros caminos (rotulados como estimación).
    - Decir: "El precio sale de la API pública de Belo y la cotización del pool real de Curve en Arbitrum."
+   - Remate (cifras con fuente, rotuladas como estimación): "Por el banco, solo la comisión son 12 dólares, un 21% de
+     este envío, sin contar el cambio. El promedio de las remesadoras en la región es 5,7% según el Banco Mundial.
+     Aquí lo ven en vivo."
 2. Pulsar **✅ Confirmar** → en el teléfono de Marta llega el aviso. Abrir el enlace del recibo:
    seguimiento paso a paso, costo desglosado y bitácora con hashes encadenados ("Cadena íntegra").
    - En modo fork: "Los 200.000 COLt se convirtieron en el pool real de Curve: se cotizaron 57,448012 USDT0 y
@@ -55,6 +58,16 @@
 | El fork caducó | `docker compose -f docker-compose.anvil.yml down`, luego `up -d` y `python scripts/fund_fork.py`; si no hay tiempo, `ADAPTER=sim` |
 | No hay internet | `BELO_PRICE_OFFLINE=true` y `LLM_PROVIDER=none` (reglas locales): la demo sale igual |
 | Todo lo anterior | Poner el video de respaldo |
+
+## Fuentes de las cifras del pitch (consultadas el 28 nov 2026)
+| Cifra | Fuente |
+|---|---|
+| 469 reseñas negativas; 28% envíos que no llegan; 11% plata retenida | Análisis propio de reseñas de Google Play (`reviews/`, `SPEC.md` §3) |
+| Banco: USD 12 por canal virtual (USD 29 en oficina), 1 a 3 días hábiles | [Rankia 2026](https://www.rankia.co/blog/listado-principales-bancos-colombia/4689157-que-banco-cobra-menos-comisiones-por-transferencias-internacionales?page=1), [WorldRemit](https://www.worldremit.com/es/blog/finance/giros-internacionales-con-bancolombia). El tarifario oficial no la publica y el margen de cambio no es público |
+| Remesas en ALC: 5,72% para enviar 200 USD (Q1 2025) | [Banco Mundial, Remittance Prices Worldwide](https://remittanceprices.worldbank.org/sites/default/files/rpw_main_report_and_annex_q125_1_0.pdf) |
+| Pool COLt/USDT0: ≈ 1.137 USDT0; 0,08%, 3,5% y 9,4% de impacto | Lectura on-chain propia (`get_dy`), 28 nov |
+| Fork: 200.000 COLt → 57,448012 USDT0 | Ejecución propia en el fork, 28 nov |
+| Tasas del asesor (4%, 7%, 10%) | Hipotéticas, rotuladas así en cada mensaje |
 
 ## Preguntas probables del jurado
 - **¿La IA puede mandar plata sola?** No. Solo interpreta y explica. El riesgo lo decide `app/risk.py` (Python puro) y nada sale sin el botón Confirmar.

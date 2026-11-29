@@ -44,7 +44,7 @@ Las fuentes de datos son las siguientes:
 - **Docker:**
   - El `Dockerfile` y `docker-compose.yml` levantan la app y Caddy (HTTPS). El perfil `fork` agrega Anvil. La imagen se probó y funciona.
   - La guía manual de despliegue está en `deploy/AWS.md`.
-- **Competidores:** `data/competitors.yaml` tiene solo marcadores ilustrativos (`verified: false`).
+- **Competidores:** `data/competitors.yaml` con fuente y fecha (28 nov): el banco (USD 12, Rankia/WorldRemit) y el promedio de remesadoras en ALC (5,72%, Banco Mundial). El exchange se retiró por falta de fuente.
 
 ## Lo que debe hacer el usuario
 1. **Probar Telegram con dos cuentas:**
@@ -65,7 +65,7 @@ Las fuentes de datos son las siguientes:
    git commit
    gh repo create envio-claro --public --source . --push
    ```
-3. **Datos de competencia:** simular 200.000 COP de Colombia a Argentina en calculadoras públicas: una remesadora, el banco y un exchange. Por cada servicio, pegar en el chat esta plantilla junto con una captura:
+3. ✅ **Datos de competencia:** los investigó Claude con fuentes públicas (28 nov).
    ```
    Servicio:
    URL:
@@ -91,7 +91,7 @@ Las fuentes de datos son las siguientes:
 - **Antes de la entrega:**
   - ✅ (28 nov) Onboarding pulido (/ayuda, menú de comandos, bienvenida de Marta) y recibo con "Guardar como PDF".
   - ✅ (28 nov) Guion de demo y pitch en `DEMO.md`. README actualizado.
-  - Revisar que no quede ninguna cifra sin fuente (hoy: solo `competitors.yaml`, rotulado como ilustrativo).
+  - ✅ (28 nov) Revisión de cifras: todas tienen fuente (ver la tabla en `DEMO.md`).
   - ✅ Decidido (28 nov): no habrá transacción en la red pública (Belo no da tokens). Se entrega con `sim` + fork local declarado.
 
 ## Despliegue (hecho el 28 nov)

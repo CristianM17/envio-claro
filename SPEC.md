@@ -69,7 +69,7 @@ Cita para el pitch (julio de 2026): *"te pueden retener el dinero por hasta 7 d�
 > Formular siempre como "no encontramos evidencia pública de que Belo lo tenga", nunca como "Belo no lo tiene".
 
 - Investigación del reto agéntico (Revolut, Mastercard, Coinbase, Mercado Pago, Lemon, Nuez.app, Belvo): ver `SPEC_agentico_archivo.md` §4.
-- **Pendiente:** completar la fuente pública de costos y tiempos de remesadoras, bancos y exchanges para Colombia → Argentina. Esos números van en `data/competitors.yaml` con fuente y fecha, y se muestran **etiquetados como estimación**. No se inventan cifras.
+- ✅ (28 nov) Fuentes en `data/competitors.yaml`: banco (USD 12 por canal virtual, Rankia 2026 / WorldRemit; el margen de cambio no es público) y el promedio de remesas en ALC (5,72% para 200 USD, Q1 2025, Banco Mundial RPW). El exchange se retiró por falta de fuente para esta ruta.
 
 ---
 

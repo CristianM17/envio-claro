@@ -103,7 +103,7 @@
       <tr><th>Camino</th><th>Recibe (USD)</th><th>Costo (USD)</th><th>Tiempo</th></tr>
       {% for o in comparison.options %}
       <tr class="{{ 'ours' if o.live }}">
-        <td>{{ o.name }}<span class="est">{{ o.source if o.live else ('Estimación' if o.verified else 'Estimación ilustrativa, SIN fuente verificada') }}</span></td>
+        <td>{{ o.name }}<span class="est">{{ o.source if o.live else ('Estimación · ' ~ o.source if o.verified else 'Estimación ilustrativa, SIN fuente verificada') }}</span></td>
         <td>{{ o.received_usd | es_num }}</td><td>{{ o.cost_usd | es_num }} ({{ o.cost_pct | es_num }}%)</td><td>{{ o.eta }}</td>
       </tr>
       {% endfor %}

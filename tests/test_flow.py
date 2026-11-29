@@ -16,7 +16,7 @@ def test_happy_path_usdt0(db, user):
     assert t.source_amount == D(200000) and t.dest_amount_est > 0
     sent = get_notifier().outbox[-1]
     assert sent["buttons"][0][0][1] == f"confirm:{t.id}"            # botones de confirmación
-    assert "Comparación" in sent["text"] and "estimación ilustrativa" in sent["text"]
+    assert "Comparación" in sent["text"] and "(estimación)" in sent["text"] and "Remesadora" in sent["text"]
 
     svc.confirm(db, t.id, via="test")
     assert t.status == "delivered" and t.dest_amount > 0

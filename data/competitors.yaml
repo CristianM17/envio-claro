@@ -1,32 +1,26 @@
-# Rutas con las que se compara la nuestra (Colombia -> Argentina).
-#
-# ⚠️ ESTOS VALORES SON MARCADORES DE POSICIÓN ILUSTRATIVOS, NO DATOS VERIFICADOS.
-# `verified: false` hace que el recibo y el bot los muestren como "estimación ilustrativa, sin fuente".
-# Antes de la entrega: completar cada ruta con una fuente pública (tarifario oficial), la fecha de consulta,
-# y cambiar `verified: true`. Si no hay fuente, borrar la ruta: no se compara contra cifras inventadas.
-as_of: "PENDIENTE"
+# Rutas con las que se compara la nuestra (Colombia -> Argentina). SIEMPRE se muestran como "estimación".
+# Regla: cada cifra lleva fuente y fecha de consulta; si no hay fuente pública, la ruta no se incluye.
+# Consultado el 28 nov 2026. El "exchange genérico" se retiró: no encontramos una fuente pública para esta ruta.
+as_of: "2026-11-28"
 routes:
   - key: bank_wire
-    name: "Giro bancario tradicional"
-    fx_margin_pct: 3.0       # margen escondido en el tipo de cambio
+    name: "Banco (transferencia internacional Bancolombia)"
+    fx_margin_pct: 0.0       # el margen en el tipo de cambio NO es público: no se suma (el costo real es MAYOR)
     fee_pct: 0.0
-    fee_fixed_usd: 25.0      # comisión fija por envío
-    eta: "2 a 5 días hábiles"
-    verified: false
-    source: "PENDIENTE"
+    fee_fixed_usd: 12.0      # comisión por canal virtual (USD 29 en oficina), sin IVA ni costos de bancos intermediarios
+    eta: "1 a 3 días hábiles"
+    verified: true
+    source: "Comisión USD 12 por canal virtual (Rankia, comparativo 2026); sin margen de cambio ni costos de intermediarios"
+    urls:
+      - "https://www.rankia.co/blog/listado-principales-bancos-colombia/4689157-que-banco-cobra-menos-comisiones-por-transferencias-internacionales?page=1"
+      - "https://www.worldremit.com/es/blog/finance/giros-internacionales-con-bancolombia"
   - key: remittance_company
-    name: "Casa de remesas"
-    fx_margin_pct: 2.0
-    fee_pct: 1.5
-    fee_fixed_usd: 3.0
-    eta: "minutos a 1 día"
-    verified: false
-    source: "PENDIENTE"
-  - key: generic_exchange
-    name: "Exchange cripto genérico"
-    fx_margin_pct: 0.8
-    fee_pct: 0.5
-    fee_fixed_usd: 1.0       # retiro de la red
-    eta: "10 a 30 minutos"
-    verified: false
-    source: "PENDIENTE"
+    name: "Remesadora (promedio de América Latina y el Caribe)"
+    fx_margin_pct: 0.0
+    fee_pct: 5.72            # costo total promedio (comisión + margen de cambio) de enviar 200 USD, Q1 2025
+    fee_fixed_usd: 0.0
+    eta: "minutos a varios días (varía por proveedor)"
+    verified: true
+    source: "Banco Mundial, Remittance Prices Worldwide: costo promedio de enviar 200 USD en ALC, 5,72% (Q1 2025)"
+    urls:
+      - "https://remittanceprices.worldbank.org/sites/default/files/rpw_main_report_and_annex_q125_1_0.pdf"
