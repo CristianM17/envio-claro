@@ -3,12 +3,12 @@
 > **Estado: conector listo, NO probado contra Belo.** No tenemos cuenta developer y los nombres exactos de las
 > herramientas del MCP no son públicos. Se probó con un MCP falso (`tests/test_belo_mcp.py`).
 
-## La idea: Envío claro es la capa de confianza sobre los rieles de Belo
+## La idea: Envío claro puede integrarse a los MCP que tenga Belo
 
-Belo ya mueve la plata: cuentas, conversiones, envíos y, desde octubre de 2026, un MCP de banca agéntica con la regla
-"el usuario instruye, el agente propone y el humano aprueba" ([iProUP](https://www.iproup.com/finanzas/72121-inteligencia-artificial-bancos-como-acceder-sistema-argentino-automatiza-cuenta)).
-Envío claro **no compite con eso: lo complementa**. Antes de enviar agrega el costo total comparado, la revisión anti-estafa
-y anti-duplicados explicada en simple, el aviso a quien recibe y un recibo verificable.
+Belo tiene un MCP de banca agéntica (octubre de 2026) con la regla "el usuario instruye, el agente propone y el humano
+aprueba" ([iProUP](https://www.iproup.com/finanzas/72121-inteligencia-artificial-bancos-como-acceder-sistema-argentino-automatiza-cuenta)).
+Envío claro se conecta a ese MCP para ejecutar el envío, manteniendo lo suyo: costo total comparado, revisión
+anti-estafa y anti-duplicados, aviso a quien recibe y recibo verificable.
 
 Pasar de la demo a Belo cambia **un solo archivo**: `ADAPTER=belo_mcp` en `.env` (más `BELO_MCP_URL` y `BELO_MCP_TOKEN`).
 El bot, el cotizador, las reglas de riesgo y el recibo no cambian.

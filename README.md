@@ -131,7 +131,7 @@ flowchart TB
 
 Guía paso a paso y día a día: [`deploy/AWS.md`](deploy/AWS.md).
 
-## Cómo llega a producción en Belo
+Envío claro **puede integrarse a los MCP que tenga Belo**. Ya trae un conector a su Agentic Banking MCP (`ADAPTER=belo_mcp`): pasar de la demo a Belo cambia un solo archivo, y la ejecución sigue esperando la aprobación de la persona dentro de Belo. El conector **no está probado contra Belo** porque no tenemos acceso developer; se probó con un MCP falso. Detalle y diagrama: [`docs/BELO_MCP.md`](docs/BELO_MCP.md).
 Envío claro **no compite con Belo: es la capa de confianza encima de sus rieles**. Le agrega el costo total comparado, la revisión anti-estafa y anti-duplicados, el aviso a quien recibe y un recibo verificable. Ya trae un **conector a su Agentic Banking MCP** (`ADAPTER=belo_mcp`). Pasar de la demo a Belo cambia un solo archivo, y la ejecución sigue esperando la aprobación de la persona dentro de Belo. El conector **no está probado contra Belo** porque no tenemos acceso developer; se probó con un MCP falso. Detalle y diagrama: [`docs/BELO_MCP.md`](docs/BELO_MCP.md).
 
 ## Qué es real y qué es simulado

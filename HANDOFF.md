@@ -112,7 +112,7 @@ Las fuentes de datos son las siguientes:
 
 ## Cierre (29 nov)
 - Conector `ADAPTER=belo_mcp` (`app/adapters/belo_mcp.py`, `docs/BELO_MCP.md`): está listo pero NO probado contra Belo, porque no hay acceso developer. Se probó con un MCP falso. Pasan los 62 tests.
-- Mensaje del pitch: Envío claro es la capa de confianza sobre los rieles de Belo (complemento, no competencia).
+- Mensaje del pitch: Envío claro puede integrarse a los MCP que tenga Belo.
 - Video de 3:00 con pitch + demo + voz + música original: `../Envio_claro_demo.mp4` (voz femenina) y `../Envio_claro_demo_voz_masculina.mp4`. Los scripts de edición están en `../video_edicion/`.
 - Pendiente del usuario: subir el video a YouTube (no listado) y pasar el enlace para el README; registrar el belotag y reasignarse al reto 2 en HackRadar; publicaciones de Construye en Público; ensayo del pitch.
 - AWS: apagar la instancia y liberar la IP estática cuando el usuario confirme (depende de si pasa al top 10).
