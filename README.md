@@ -131,6 +131,9 @@ flowchart TB
 
 Guía paso a paso y día a día: [`deploy/AWS.md`](deploy/AWS.md).
 
+## Cómo llega a producción en Belo
+Envío claro **no compite con Belo: es la capa de confianza encima de sus rieles**. Le agrega el costo total comparado, la revisión anti-estafa y anti-duplicados, el aviso a quien recibe y un recibo verificable. Ya trae un **conector a su Agentic Banking MCP** (`ADAPTER=belo_mcp`). Pasar de la demo a Belo cambia un solo archivo, y la ejecución sigue esperando la aprobación de la persona dentro de Belo. El conector **no está probado contra Belo** porque no tenemos acceso developer; se probó con un MCP falso. Detalle y diagrama: [`docs/BELO_MCP.md`](docs/BELO_MCP.md).
+
 ## Qué es real y qué es simulado
 | Real | Simulado o estimado |
 |---|---|
@@ -230,7 +233,7 @@ app/
   curve.py         lectura on-chain del pool de Curve
   swaps.py         única fuente de cotización (cotiza y ejecuta con lo mismo)
   llm.py           IA intercambiable: OpenAI, Anthropic o Bedrock
-  adapters/        sim y onchain (Twin + Curve)
+  adapters/        sim, onchain (Twin + Curve) y belo_mcp (conector al MCP de Belo, no probado)
   telegram_bot.py  bot con botones
   audit.py         bitácora encadenada
   templates/       recibo web

@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     onchain_label: str = "fork local de Arbitrum (Anvil)"   # cómo se nombra el modo en el recibo
     explorer_tx_url: str = ""                               # p. ej. https://arbiscan.io/tx/ (solo en mainnet real)
     wallet_private_key: str = ""                            # SOLO billetera de prueba, siempre en .env
+    # ADAPTER=belo_mcp (no probado: requiere cuenta developer de Belo). Ver docs/BELO_MCP.md
+    belo_mcp_url: str = ""
+    belo_mcp_token: str = ""
     belo_price_offline: bool = False  # true = usa solo la foto de precios (tests y demo sin red)
 
     # Parámetros de la simulación (etiquetados como simulados en el recibo)

@@ -167,7 +167,7 @@ class BankingAdapter(Protocol):
     def transfer(self, token: str, to: str, amount: Decimal, idem_key: str) -> ExecResult: ...
     def swap(self, from_token: str, to_token: str, amount: Decimal, min_out: Decimal, idem_key: str) -> ExecResult: ...
 ```
-`ADAPTER=sim|onchain|belo_mcp` en el `.env`. El de Belo MCP queda como vía futura.
+`ADAPTER=sim|onchain|belo_mcp` en el `.env`. ✅ (29 nov) El conector `belo_mcp` está listo pero no probado contra Belo (sin acceso developer); se probó con un MCP falso. Ver `docs/BELO_MCP.md`.
 
 ### Rutas que compara el cotizador
 | Ruta | Cómo se obtiene |
