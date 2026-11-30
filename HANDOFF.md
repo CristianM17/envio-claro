@@ -116,3 +116,8 @@ Las fuentes de datos son las siguientes:
 - Video de 3:00 con pitch + demo + voz + música original: `../Envio_claro_demo.mp4` (voz femenina) y `../Envio_claro_demo_voz_masculina.mp4`. Los scripts de edición están en `../video_edicion/`.
 - Pendiente del usuario: subir el video a YouTube (no listado) y pasar el enlace para el README; registrar el belotag y reasignarse al reto 2 en HackRadar; publicaciones de Construye en Público; ensayo del pitch.
 - AWS: apagar la instancia y liberar la IP estática cuando el usuario confirme (depende de si pasa al top 10).
+
+## Final (top 10)
+- El proyecto pasó al top 10 del reto 2. AWS se mantiene encendido hasta terminar la final.
+- Deck del pitch final (comercial, para convencer a Belo): https://claude.ai/artifact/1vDXEyY1fNx5dSCGGPZjjq. Tiene 15 diapositivas con notas del presentador; los archivos fuente están en `../pitch_deck/` y las capturas en `../pitch_img/`. El usuario va a decir qué dejar y qué cambiar.
+- Pendientes en el deck: [Nombre del equipo · presentador], [semanas] y [N] usuarios del piloto, [contacto].
